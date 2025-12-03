@@ -1,0 +1,9 @@
+{
+    "showSources": false,
+    "embeddingModel": "HuggingFaceEmbedding",
+    "sentenceSplitter": "SimpleNodeParser",
+    "contextWindow": 5000,
+    "numOutput": 512,
+    "chunkOverlap": 104,
+    "chunkSize": 509
+}

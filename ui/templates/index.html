@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policy Insurance RAG System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+
+    <!-- Floating Settings Button -->
+    <button class="btn btn-outline-primary rounded-circle position-fixed top-50 end-0 translate-middle-y me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#configSidebar" aria-controls="configSidebar" style="z-index: 1050;">
+        <i class="bi bi-gear-fill"></i>
+    </button>
+
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-xl-16">
+
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold">Policy Insurance RAG System</h3>
+                    <span class="text-muted">Ask questions. Get instant document-based answers.</span>
+                </div>
+
+                <!-- Upload Section -->
+                <div id="uploadStatus" class="mt-2 text-center text-success small"></div>
+                <div id="uploadSpinner" class="text-center mt-2" style="display: none;">
+                    <div class="spinner-border text-primary" role="status" style="width: 1.5rem; height: 1.5rem;">
+                        <span class="visually-hidden">Uploading...</span>
+                    </div>
+                </div>
+
+                <!-- Chat Section -->
+                <div class="card shadow-sm">
+                    <div class="card-body d-flex flex-column" style="height: calc(95vh - 100px);">
+                        <div id="chatContainer" class="flex-grow-1 overflow-auto mb-3 p-3 border rounded bg-white d-flex flex-column gap-3" style="background-image: url('https://www.transparenttextures.com/patterns/cubes.png'); background-size: cover;">
+                            <!-- Chat messages will be dynamically inserted here -->
+                        </div>
+                        <form id="uploadForm" enctype="multipart/form-data" class="d-flex">
+                            <div class="input-group">
+                                <button type="button" id="uploadIconBtn" class="btn btn-outline-secondary rounded-circle" style="margin-right: 5px;">
+                                    <i class="bi bi-upload"></i>
+                                </button>
+                                <input type="file" id="fileInput" name="files" multiple class="d-none">
+                                <input type="text" id="userInput" class="form-control" placeholder="Type a message...">
+                                <button class="btn btn-success" id="sendBtn">
+                                    <i class="bi bi-send"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration Sidebar -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="configSidebar" aria-labelledby="configSidebarLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="configSidebarLabel">Configuration</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <form id="configForm" class="d-flex flex-column gap-3">
+                <!-- Show Sources Checkbox -->
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="" id="showSourcesCheckbox" checked>
+                    <label class="form-check-label" for="showSourcesCheckbox">
+                        Show Source Responses
+                    </label>
+                </div>
+
+                <!-- Embedding Model Selector -->
+                <div class="mb-3">
+                    <label for="embeddingModel" class="form-label">Embedding Model</label>
+                    <select class="form-select" id="embeddingModel">
+                        <option value="OpenAIEmbedding" selected>OpenAIEmbedding</option>
+                        <option value="HuggingFaceEmbedding">HuggingFaceEmbedding</option>
+                    </select>
+                </div>
+
+                <!-- Sentence Splitter Selector -->
+                <div class="mb-3">
+                    <label for="sentenceSplitter" class="form-label">Sentence Splitter</label>
+                    <select class="form-select" id="sentenceSplitter">
+                        <option value="SimpleNodeParser" selected>SimpleNodeParser Default Parser</option>
+                        <option value="SentenceSplitter" selected>SentenceSplitter</option>
+                        <option value="SentenceWindowNodeParser">SentenceWindowNodeParser</option>
+                        <option value="SemanticSplitterNodeParser">SemanticSplitterNodeParser</option>
+                        <option value="TokenTextSplitter">TokenTextSplitter</option>
+                        <option value="HierarchicalNodeParser">HierarchicalNodeParser</option>
+                    </select>
+                </div>
+
+                <!-- Context Window -->
+                <div class="mb-3">
+                    <label for="contextWindow" class="form-label">Context Window</label>
+                    <input type="number" class="form-control" id="contextWindow" value="3900" min="100" max="10000">
+                </div>
+
+                <!-- Num Output -->
+                <div class="mb-3">
+                    <label for="numOutput" class="form-label">Num Output</label>
+                    <input type="number" class="form-control" id="numOutput" value="512" min="1" max="5000">
+                </div>
+
+                <!-- Chunk Overlap -->
+                <div class="mb-3">
+                    <label for="chunkOverlap" class="form-label">Chunk Overlap</label>
+                    <input type="number" class="form-control" id="chunkOverlap" value="100" min="0" max="500">
+                </div>
+
+                <!-- Chunk Size -->
+                <div class="mb-3">
+                    <label for="chunkSize" class="form-label">Chunk Size</label>
+                    <input type="number" class="form-control" id="chunkSize" value="512" min="1" max="5000">
+                </div>
+            </form>
+            <div class="mt-4">
+                <button class="btn btn-primary w-100" id="updateConfigBtn">
+                    Update Configuration
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
